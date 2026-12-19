@@ -1,0 +1,13 @@
+{
+  "name": "voice-ai-agent",
+  "version": "1.1.0",
+  "description": "Browser voice assistant with Web Speech API and local Ollama LLM responses",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

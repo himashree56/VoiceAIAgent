@@ -1,5 +1,5 @@
 /*
-isRecognitionSupported()
+isSpeechRecognitionSupported()
         ↓
 Can this browser recognize speech?
 
@@ -15,23 +15,32 @@ stopRecognition()
         ↓
 Stop microphone recognition
 */
-const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
+
+function getSpeechRecognitionCtor() {
+    if (typeof window === "undefined") {
+        return undefined;
+    }
+    return window.SpeechRecognition || window.webkitSpeechRecognition;
+}
+
 export function isSpeechRecognitionSupported() {
-    return !!SpeechRecognition;
+    return !!getSpeechRecognitionCtor();
 }
 
 export function createRecognizer() {
-    if (!isSpeechRecognitionSupported()) {
+    const SpeechRecognition = getSpeechRecognitionCtor();
+    if (!SpeechRecognition) {
         return null;
     }
 
     const recognizer = new SpeechRecognition();
     recognizer.continuous = true;
     recognizer.interimResults = true;
-    recognizer.lang = navigator.language || "en-US";
+    recognizer.lang = (typeof navigator !== "undefined" && navigator.language) || "en-US";
 
     return recognizer;
 }
+
 export function startRecognition(recognizer) {
     try {
         recognizer.start();
@@ -41,10 +50,11 @@ export function startRecognition(recognizer) {
         }
     }
 }
+
 export function stopRecognition(recognizer) {
     try {
         recognizer.stop();
-    } catch (e) {
+    } catch {
         // Ignore if already stopped
     }
 }

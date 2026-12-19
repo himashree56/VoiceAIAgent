@@ -140,10 +140,50 @@ h1 {
     transform: translateY(0);
 }
 
+#ListenButton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
 #ListenButton.listening {
     background: var(--accent-red);
     box-shadow: 0 10px 25px -5px var(--accent-red-glow);
     animation: pulse 1.5s infinite;
+}
+
+.thinking-indicator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    padding: 0.75rem 1rem;
+    border-radius: 12px;
+    background: rgba(99, 102, 241, 0.1);
+    border: 1px solid rgba(99, 102, 241, 0.25);
+    color: #c7d2fe;
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+.thinking-indicator[hidden] {
+    display: none;
+}
+
+.spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(165, 180, 252, 0.3);
+    border-top-color: #a5b4fc;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 @keyframes pulse {
@@ -175,6 +215,12 @@ h1 {
 
 #response:not(:empty) {
     display: block;
+}
+
+#response.error {
+    background: rgba(239, 68, 68, 0.1);
+    border-color: rgba(239, 68, 68, 0.3);
+    color: #fecaca;
 }
 
 @keyframes fadeIn {
