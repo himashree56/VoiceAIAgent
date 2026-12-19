@@ -13,17 +13,26 @@ async function startTestServer(replyGenerator) {
     };
 }
 
-test("POST /api/chat returns LLM reply on valid transcript", async () => {
-    const srv = await startTestServer(async ({ transcript }) => `Answer to: ${transcript}`);
+test("POST /api/chat returns LLM reply on valid transcript and forwards history", async () => {
+    let receivedHistory;
+    const srv = await startTestServer(async ({ transcript, history }) => {
+        receivedHistory = history;
+        return `Answer to: ${transcript}`;
+    });
     try {
+        const history = [
+            { role: "user", content: "My name is Alex" },
+            { role: "assistant", content: "Nice to meet you, Alex." },
+        ];
         const res = await fetch(`${srv.baseUrl}/api/chat`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ transcript: "Hello assistant" }),
+            body: JSON.stringify({ transcript: "What is my name?", history }),
         });
         assert.equal(res.status, 200);
         const data = await res.json();
-        assert.deepEqual(data, { reply: "Answer to: Hello assistant" });
+        assert.deepEqual(data, { reply: "Answer to: What is my name?" });
+        assert.deepEqual(receivedHistory, history);
     } finally {
         await srv.close();
     }

@@ -122,7 +122,8 @@ export function createAppServer({
             try {
                 const body = await readJsonBody(req);
                 const transcript = typeof body?.transcript === "string" ? body.transcript : "";
-                const reply = await replyGenerator({ transcript });
+                const history = Array.isArray(body?.history) ? body.history : [];
+                const reply = await replyGenerator({ transcript, history });
                 sendJson(res, 200, { reply });
             } catch (err) {
                 if (err instanceof LlmServiceError) {

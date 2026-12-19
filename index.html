@@ -27,6 +27,15 @@
             <span>Thinking...</span>
         </div>
         <div id="response"></div>
+        <section class="conversation-section" aria-label="Conversation transcript">
+            <div class="conversation-header">
+                <h2>Conversation</h2>
+                <button id="ClearHistoryButton" type="button" class="clear-btn">Clear</button>
+            </div>
+            <div id="conversation" class="conversation-log" aria-live="polite">
+                <p class="conversation-empty">No messages yet.</p>
+            </div>
+        </section>
     </main>
     <script type="module" src="js/app.js">
     </script>

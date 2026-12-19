@@ -1,4 +1,6 @@
 export const DEFAULT_LLM_TIMEOUT_MS = 30000;
+export const MAX_HISTORY_TURNS = 8;
+export const MAX_HISTORY_MESSAGES = MAX_HISTORY_TURNS * 2;
 
 export class LlmClientError extends Error {
     constructor(message, { code = "LLM_ERROR", status = 0 } = {}) {
@@ -10,11 +12,32 @@ export class LlmClientError extends Error {
 }
 
 /**
- * Sends transcribed speech to the backend /api/chat endpoint with timeout and abort handling.
+ * Keeps only valid user/assistant entries capped to the most recent turns.
+ */
+export function trimHistory(history, maxMessages = MAX_HISTORY_MESSAGES) {
+    if (!Array.isArray(history) || maxMessages <= 0) {
+        return [];
+    }
+
+    const valid = [];
+    for (const entry of history) {
+        const role = entry?.role;
+        const content = typeof entry?.content === "string" ? entry.content.trim() : "";
+        if ((role === "user" || role === "assistant") && content) {
+            valid.push({ role, content });
+        }
+    }
+
+    return valid.slice(-maxMessages);
+}
+
+/**
+ * Sends transcribed speech and capped prior history to /api/chat with timeout and abort handling.
  */
 export async function requestAssistantResponse(
     transcript,
     {
+        history = [],
         endpoint = "/api/chat",
         timeoutMs = DEFAULT_LLM_TIMEOUT_MS,
         fetchImpl = fetch,
@@ -26,6 +49,7 @@ export async function requestAssistantResponse(
         throw new LlmClientError("No speech detected. Try again.", { code: "EMPTY_INPUT" });
     }
 
+    const cappedHistory = trimHistory(history);
     const controller = new AbortController();
     let timedOut = false;
 
@@ -49,7 +73,7 @@ export async function requestAssistantResponse(
         response = await fetchImpl(endpoint, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ transcript: cleaned }),
+            body: JSON.stringify({ transcript: cleaned, history: cappedHistory }),
             signal: controller.signal,
         });
     } catch (err) {

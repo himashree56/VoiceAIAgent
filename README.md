@@ -4,11 +4,12 @@ A lightweight browser-based voice assistant built with HTML, CSS, vanilla ES-mod
 
 ## Features
 
-- **Voice Input (STT):** Captures live microphone speech and streams interim/final transcripts via the browser Web Speech API.
-- **Local LLM Responses (Ollama):** Sends the finalized transcript to `/api/chat`, which calls your local Ollama server (`llama3.2:3b` by default) with a concise 1–2 sentence voice-assistant prompt.
-- **Spoken Output (TTS):** Speaks the displayed response aloud using `window.speechSynthesis` and cancels overlapping speech when starting a new turn.
-- **Thinking State:** Displays a clear `"Thinking..."` indicator and disables duplicate submissions while waiting for the LLM.
-- **Graceful Error Handling:** Enforces a configurable request timeout (30 seconds by default to accommodate local model loading), displays understandable error messages, speaks a concise fallback message on LLM failures, and lets users retry without refreshing.
+- **Voice Input & End-of-Speech Detection (STT):** Captures live microphone speech, waits for `isFinal` plus a short silence timeout (`1.4s`) so you aren't cut off mid-sentence, and lets you manually stop at any time.
+- **Conversation Memory (Capped):** Maintains session message history capped to the last 8 turns (16 messages) when calling the LLM so follow-up questions like *"what did I just ask you?"* work without slowing down inference.
+- **Visible Two-Sided Transcript:** Displays both `You` and `Assistant` messages in a scrollable conversation panel with a **Clear** button.
+- **Local LLM Responses (Ollama):** Sends the finalized transcript and capped history to `/api/chat`, which calls your local Ollama server (`llama3.2:3b` by default) with a concise 1–2 sentence voice-assistant prompt.
+- **Echo-Safe Spoken Output (TTS):** Automatically stops listening while thinking and speaking so the microphone does not pick up the assistant's own voice, then resumes listening once playback finishes.
+- **Thinking State & Error Handling:** Displays a `"Thinking..."` indicator, disables duplicate submissions, enforces a configurable timeout (`30s` default), and speaks a fallback message on LLM failures.
 
 ## Project Structure
 
