@@ -1,20 +1,6 @@
 /*
-isSpeechRecognitionSupported()
-        ↓
-Can this browser recognize speech?
-
-createRecognizer()
-        ↓
-Create and configure the recognizer
-
-startRecognition()
-        ↓
-Start microphone recognition
-
-stopRecognition()
-        ↓
-Stop microphone recognition
-*/
+ * Browser Web Speech API SpeechRecognition wrapper with provider abstraction.
+ */
 
 function getSpeechRecognitionCtor() {
     if (typeof window === "undefined") {
@@ -27,7 +13,7 @@ export function isSpeechRecognitionSupported() {
     return !!getSpeechRecognitionCtor();
 }
 
-export function createRecognizer() {
+export function createRecognizer(lang) {
     const SpeechRecognition = getSpeechRecognitionCtor();
     if (!SpeechRecognition) {
         return null;
@@ -36,9 +22,15 @@ export function createRecognizer() {
     const recognizer = new SpeechRecognition();
     recognizer.continuous = true;
     recognizer.interimResults = true;
-    recognizer.lang = (typeof navigator !== "undefined" && navigator.language) || "en-US";
+    recognizer.lang = lang || (typeof navigator !== "undefined" && navigator.language) || "en-US";
 
     return recognizer;
+}
+
+export function setRecognitionLanguage(recognizer, langCode) {
+    if (recognizer && typeof langCode === "string" && langCode.trim()) {
+        recognizer.lang = langCode.trim();
+    }
 }
 
 export function startRecognition(recognizer) {
@@ -57,4 +49,15 @@ export function stopRecognition(recognizer) {
     } catch {
         // Ignore if already stopped
     }
+}
+
+export function createWebSpeechRecognizerProvider() {
+    return {
+        name: "web-speech-stt",
+        isSupported: isSpeechRecognitionSupported,
+        createRecognizer,
+        setLanguage: setRecognitionLanguage,
+        start: startRecognition,
+        stop: stopRecognition,
+    };
 }

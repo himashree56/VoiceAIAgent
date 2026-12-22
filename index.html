@@ -4,42 +4,134 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Voice Agent</title>
+    <title>VoxAssist — Voice Agent</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='50%25' y='54%25' font-size='32' font-family='sans-serif' font-weight='bold' text-anchor='middle' dominant-baseline='middle' fill='white'%3EVA%3C/text%3E%3C/svg%3E">
     <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body>
-    <main class="Container">
-        <h1>
-            Voice Agent
-        </h1>
-        <p id="status">
-            Ready to listen...
-        </p>
-        <div id="transcript">
-            Your text will appear here..
-        </div>
-        <button id="ListenButton">
-            Start Listening
-        </button>
-        <div id="thinking" class="thinking-indicator" hidden role="status" aria-live="polite">
-            <span class="spinner" aria-hidden="true"></span>
-            <span>Thinking...</span>
-        </div>
-        <div id="response"></div>
-        <section class="conversation-section" aria-label="Conversation transcript">
-            <div class="conversation-header">
-                <h2>Conversation</h2>
-                <button id="ClearHistoryButton" type="button" class="clear-btn">Clear</button>
+    <div class="dashboard-shell">
+        <header class="top-header">
+            <div class="brand-group">
+                <div class="brand-mark" aria-hidden="true">VA</div>
+                <div>
+                    <h1>VoxAssist</h1>
+                    <p class="tagline">Customer support that listens, understands, and takes action.</p>
+                </div>
             </div>
-            <div id="conversation" class="conversation-log" aria-live="polite">
-                <p class="conversation-empty">No messages yet.</p>
-            </div>
-        </section>
-    </main>
-    <script type="module" src="js/app.js">
-    </script>
 
+            <div class="header-controls">
+                <span id="connectionStatus" class="status-pill">Connecting...</span>
+                <span id="sessionBadge" class="status-pill muted">Session: —</span>
+                <span id="activeLanguageBadge" class="status-pill lang-pill">EN · Auto</span>
+                <select id="sttModeSelect" class="header-select" aria-label="Select microphone engine">
+                    <option value="whisper" selected>Mic: Whisper (Auto)</option>
+                    <option value="browser">Mic: Browser STT</option>
+                </select>
+                <select id="languageSelect" class="header-select" aria-label="Select language">
+                    <option value="auto">Lang: Auto</option>
+                    <option value="en">English</option>
+                    <option value="hi">हिन्दी (Hindi)</option>
+                    <option value="te">తెలుగు (Telugu)</option>
+                </select>
+            </div>
+        </header>
+
+        <div class="dashboard-grid">
+            <!-- Left: Voice Assistant Panel -->
+            <section class="panel Container voice-panel" aria-label="Voice Assistant Controls">
+                <div class="panel-title-row">
+                    <h2>Voice Assistant</h2>
+                    <span id="pipelineStateBadge" class="state-chip idle">IDLE</span>
+                </div>
+
+                <p id="status">Ready to listen...</p>
+
+                <div class="waveform-box">
+                    <canvas id="waveformCanvas" width="320" height="56" aria-label="Audio waveform"></canvas>
+                </div>
+
+                <div class="voice-actions">
+                    <button id="ListenButton">🎙️ Start Listening</button>
+                    <button id="EndConversationButton" type="button" class="secondary-btn">End</button>
+                </div>
+
+                <div id="thinking" class="thinking-indicator" hidden role="status" aria-live="polite">
+                    <span class="spinner" aria-hidden="true"></span>
+                    <span>Thinking...</span>
+                </div>
+
+                <div class="field-group">
+                    <span class="field-label">Live Transcript</span>
+                    <div id="transcript">Your text will appear here..</div>
+                </div>
+
+                <div class="field-group">
+                    <span class="field-label">Assistant Response</span>
+                    <div id="response"></div>
+                </div>
+
+                <form id="textInputForm" class="text-input-form">
+                    <input id="textInput" type="text" placeholder="Or type a support message..." aria-label="Type a support message">
+                    <button id="sendTextButton" type="submit" class="secondary-btn">Send</button>
+                </form>
+            </section>
+
+            <!-- Center: Conversation Panel -->
+            <section class="panel conversation-panel" aria-label="Conversation transcript">
+                <div class="conversation-header">
+                    <h2>Conversation</h2>
+                    <button id="ClearHistoryButton" type="button" class="clear-btn">Clear Session</button>
+                </div>
+
+                <div id="escalationBanner" class="escalation-banner" hidden role="alert"></div>
+
+                <div id="conversation" class="conversation-log" aria-live="polite">
+                    <p class="conversation-empty">No messages yet.</p>
+                </div>
+            </section>
+
+            <!-- Right: Customer Context Panel -->
+            <aside class="panel context-panel" aria-label="Customer Context">
+                <div class="panel-title-row">
+                    <h2>Customer Context</h2>
+                    <span id="verifyStatus" class="verify-status">Unverified</span>
+                </div>
+
+                <section id="demoVerifyBar" class="context-card verify-bar" aria-label="Demo customer verification">
+                    <p class="demo-note">Demo Verification (no PII spoken or exposed)</p>
+                    <select id="customerSelect" aria-label="Select demo customer">
+                        <option value="">Demo Customer (Optional)</option>
+                    </select>
+                    <div class="verify-inputs">
+                        <input id="phoneLast4Input" type="text" inputmode="numeric" maxlength="4" placeholder="Last 4 digits" aria-label="Phone last 4 digits">
+                        <button id="verifyButton" type="button" class="secondary-btn">Verify</button>
+                    </div>
+                </section>
+
+                <div id="contextCustomer" class="context-card">
+                    <h3>Customer</h3>
+                    <p class="context-empty">Not verified yet.</p>
+                </div>
+
+                <div id="contextOrder" class="context-card">
+                    <h3>Active Order</h3>
+                    <p class="context-empty">No order queried yet.</p>
+                </div>
+
+                <div id="contextReturn" class="context-card">
+                    <h3>Return / Cancellation</h3>
+                    <p class="context-empty">No active request.</p>
+                </div>
+
+                <div id="contextTicket" class="context-card">
+                    <h3>Support / Escalation</h3>
+                    <p class="context-empty">No tickets in session.</p>
+                </div>
+            </aside>
+        </div>
+    </div>
+    <script type="module" src="js/app.js"></script>
 </body>
 
 </html>

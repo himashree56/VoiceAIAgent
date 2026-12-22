@@ -1,0 +1,132 @@
+[
+  {
+    "model": "llama3.2:3b",
+    "completed": 5,
+    "total_cases": 8,
+    "p50_ms": 24680.38,
+    "p95_ms": 55454.43,
+    "avg_ms": 33645.06,
+    "tool_selection_accuracy": 1.0,
+    "response_correctness": 0.375,
+    "multilingual_adherence": 0.0,
+    "cases": [
+      {
+        "id": "BM01",
+        "error": "Ollama took too long to respond. Please try again."
+      },
+      {
+        "id": "BM02",
+        "latency_ms": 56796.56,
+        "tools_used": [
+          "get_order_details"
+        ],
+        "tool_ok": true,
+        "correct_ok": true,
+        "lang_ok": true,
+        "reply_preview": "The order ORD1001 contains one item: PulseBuds Wireless ANC. The item details are as follows: product ID PROD202, product name PulseBuds Wir"
+      },
+      {
+        "id": "BM03",
+        "latency_ms": 24680.38,
+        "tools_used": [
+          "check_return_eligibility"
+        ],
+        "tool_ok": true,
+        "correct_ok": false,
+        "lang_ok": true,
+        "reply_preview": "Unfortunately, the 14-Day Return Window Policy states that returns are not accepted after 28 days since delivery, and your order ORD1002 was"
+      },
+      {
+        "id": "BM04",
+        "latency_ms": 16642.25,
+        "tools_used": [
+          "get_product_information"
+        ],
+        "tool_ok": true,
+        "correct_ok": false,
+        "lang_ok": true,
+        "reply_preview": "The EcoTherm Flask is priced at ₹129.90 and is currently in stock with 85 units available."
+      },
+      {
+        "id": "BM05",
+        "latency_ms": 50085.91,
+        "tools_used": [
+          "search_faq"
+        ],
+        "tool_ok": true,
+        "correct_ok": true,
+        "lang_ok": true,
+        "reply_preview": "Standard shipping typically takes 3 to 5 business days from dispatch."
+      },
+      {
+        "id": "BM06",
+        "error": "Ollama took too long to respond. Please try again."
+      },
+      {
+        "id": "BM07",
+        "error": "Ollama took too long to respond. Please try again."
+      },
+      {
+        "id": "BM08",
+        "latency_ms": 20020.22,
+        "tools_used": [
+          "search_faq"
+        ],
+        "tool_ok": true,
+        "correct_ok": true,
+        "lang_ok": true,
+        "reply_preview": "I don't have real-time information on the current weather in Tokyo. However, I can suggest checking a reliable weather website or app, such "
+      }
+    ]
+  },
+  {
+    "model": "qwen2:7b",
+    "completed": 1,
+    "total_cases": 8,
+    "p50_ms": 33462.36,
+    "p95_ms": 33462.36,
+    "avg_ms": 33462.36,
+    "tool_selection_accuracy": 0.0,
+    "response_correctness": 0.125,
+    "multilingual_adherence": 0.0,
+    "cases": [
+      {
+        "id": "BM01",
+        "error": "Ollama took too long to respond. Please try again."
+      },
+      {
+        "id": "BM02",
+        "error": "Ollama took too long to respond. Please try again."
+      },
+      {
+        "id": "BM03",
+        "error": "Ollama took too long to respond. Please try again."
+      },
+      {
+        "id": "BM04",
+        "error": "Ollama took too long to respond. Please try again."
+      },
+      {
+        "id": "BM05",
+        "error": "Ollama took too long to respond. Please try again."
+      },
+      {
+        "id": "BM06",
+        "error": "Ollama took too long to respond. Please try again."
+      },
+      {
+        "id": "BM07",
+        "error": "Ollama took too long to respond. Please try again."
+      },
+      {
+        "id": "BM08",
+        "latency_ms": 33462.36,
+        "tools_used": [],
+        "tool_ok": true,
+        "correct_ok": true,
+        "lang_ok": true,
+        "reply_preview": "I'm sorry, but I can't provide real-time information like current weather conditions. My capabilities are focused on assisting with orders, "
+      }
+    ]
+  }
+]

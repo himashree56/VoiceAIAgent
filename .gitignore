@@ -1,2 +1,10 @@
 .env
 node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+backend/data/faiss_index/
+logs/
+*.db
